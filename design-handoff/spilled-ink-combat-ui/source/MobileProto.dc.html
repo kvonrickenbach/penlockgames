@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile A: playable turn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=JetBrains+Mono:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+.f{font-family:'Fraunces',serif;font-weight:800;letter-spacing:-.01em}
+.m{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
+.t{width:44px;height:52px;box-sizing:border-box;border:2px solid #18181B;border-radius:8px;box-shadow:0 2px 0 #18181B;background:#FFFDF7;color:#18181B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;flex:none}
+.t b{font:800 22px/1 'Fraunces',serif}
+.t i{font:700 10px/1 'JetBrains Mono',monospace;font-style:normal;color:#52525B}
+.r{width:46px;height:52px}
+.s{width:46px;height:52px;box-sizing:border-box;border:1.5px dashed #7E8DAD;border-radius:8px;flex:none}
+.stk{position:absolute;top:-7px;right:-6px;font:700 9px/13px 'JetBrains Mono',monospace;background:#D97706;color:#18181B;border:1.5px solid #18181B;border-radius:4px;padding:0 2px}
+button{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;color:#18181B;margin:0}
+</style>
+</helmet>
+<div style="width: 736px; height: 318px; box-sizing: border-box; position: relative; overflow: hidden; background: #FAF3E0; font-family: 'Plus Jakarta Sans', sans-serif; color: #18181B">
+<div aria-hidden="true" style="position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(#D9CBA8 1px, transparent 1.2px); background-size: 7px 7px"></div>
+
+<section aria-label="You" style="position: absolute; left: 24px; top: 6px; width: 150px; height: 118px; box-sizing: border-box; background: #FFFDF7; border: 1.5px solid #18181B; border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<span><span class="f" style="font-size: 24px; line-height: 1; color: #C81E32">{{hp}}</span><span class="f" style="font-size: 13px; color: #71717A"> / 42</span></span>
+<span style="display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #1E40AF"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="#DBEAFE" stroke="#1E40AF" stroke-width="2.6" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>{{block}}</span>
+</div>
+<div style="height: 9px; border: 1.5px solid #18181B; border-radius: 5px; overflow: hidden; display: flex; background: #FFFDF7"><div style="width: {{hpPct}}%; background: #C81E32"></div><div style="width: {{riskPct}}%; background: repeating-linear-gradient(45deg, #C81E32 0 3px, #FFFDF7 3px 6px)"></div></div>
+<div style="background: #FDE8EA; border: 1.5px solid #C81E32; border-radius: 7px; padding: 3px 6px; display: flex; flex-direction: column">
+<span style="font-size: 11px; font-weight: 700; color: #C81E32">End turn now</span>
+<span style="display: flex; align-items: baseline; gap: 4px"><span class="f" style="font-size: 20px; line-height: 1; color: #C81E32">{{takeText}}</span><span style="font-size: 11px; font-weight: 700">→ {{hpAfter}} HP</span></span>
+</div>
+<span style="font-size: 11px; font-weight: 700; line-height: 1.2; color: {{pvColor}}">{{pvText}}</span>
+</section>
+
+<section aria-label="The Ink Ants" style="position: absolute; left: 184px; right: 24px; top: 6px; height: 118px">
+<svg aria-hidden="true" style="position: absolute; left: 0; top: 90px" width="528" height="10" viewBox="0 0 528 10"><path d="M2 5 C 120 1, 220 9, 300 5 S 450 2, 526 5" fill="none" stroke="#18181B" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round"/></svg>
+<sc-for list="{{ants}}" as="a" hint-placeholder-count="3">
+<button aria-label="{{a.label}}" onClick="{{a.pick}}" disabled="{{a.dead}}" style="position: absolute; left: {{a.left}}px; top: 0; width: 172px; height: 118px; background: transparent; border: none; padding: 0; cursor: pointer">
+<sc-if value="{{a.ring}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 16px; top: 84px; width: 120px; height: 16px; border: 2px dashed #C81E32; border-radius: 50%"></div></sc-if>
+<sc-if value="{{a.bites}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 92px; top: 4px; z-index: 1; display: flex; align-items: center; gap: 3px; background: #FFFDF7; border: 1.5px solid #18181B; border-radius: 8px; padding: 1px 6px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C81E32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5v6L9 21l-6-6z"/><path d="M6 13l5 5"/></svg><span class="f" style="font-size: 14px; line-height: 1; color: #C81E32">9</span><span style="font-size: 11px; font-weight: 700">bite</span></span></sc-if>
+<sc-if value="{{a.idle}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 92px; top: 6px; z-index: 1; font-size: 11px; font-weight: 600; color: #52525B; background: #FAF3E0; border: 1px solid #A1A1AA; border-radius: 8px; padding: 1px 6px; white-space: nowrap">{{a.intent}}</span></sc-if>
+<sc-if value="{{a.hasPred}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 96px; top: 42px; z-index: 1; border-radius: 5px; padding: 1px 6px; transform: rotate(-5deg); white-space: nowrap; {{a.predCss}}">{{a.pred}}</span></sc-if>
+<img src="{{a.img}}" alt="" style="position: absolute; left: {{a.imgLeft}}px; top: 6px; width: {{a.w}}px; height: auto; opacity: {{a.op}}">
+<sc-if value="{{a.dead}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 34px; top: 44px; font: 800 13px 'Fraunces', serif; color: #52525B; background: #FAF3E0; border: 1.5px solid #52525B; border-radius: 5px; padding: 1px 7px; transform: rotate(-8deg)">defeated</span></sc-if>
+<span style="position: absolute; left: 10px; right: 14px; top: 102px; display: flex; align-items: center; gap: 5px"><span style="font-size: 11px; font-weight: 700; color: {{a.nameColor}}">{{a.name}}</span><span style="flex: 1; height: 7px; border: 1.5px solid #18181B; border-radius: 4px; background: {{a.bar}}"></span><span class="m" style="font-size: 10px; color: {{a.nameColor}}">{{a.hpText}}</span></span>
+</button>
+</sc-for>
+</section>
+
+<section aria-label="Your words" style="position: absolute; left: 24px; right: 24px; top: 130px; height: 44px; display: flex; align-items: center; gap: 6px">
+<div style="width: 66px; flex: none; display: flex; flex-direction: column; line-height: 1.15">
+<span style="font-size: 10px; font-weight: 700; color: #52525B">Your words</span>
+<span style="font-size: 13px; font-weight: 800; color: #166534; white-space: nowrap">Ward {{ward}}◆</span>
+<span style="font-size: 10px; font-weight: 700; color: {{keepColor}}">{{keepText}}</span>
+</div>
+<sc-if value="{{noOpen}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-width: 0; height: 44px; overflow-x: auto; scrollbar-width: none; display: flex; gap: 6px">
+<sc-for list="{{words}}" as="w" hint-placeholder-count="3">
+<sc-if value="{{w.ready}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex: none; height: 44px; box-sizing: border-box; background: #FFFDF7; border-radius: 9px; overflow: hidden; {{w.frame}}">
+<button aria-label="Open {{w.name}}" onClick="{{w.open}}" style="width: 96px; background: transparent; border: none; padding: 0 7px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px"><span style="white-space: nowrap"><span class="f" style="font-size: 14px; font-weight: 600">{{w.name}}</span> <span style="font-size: 10px; color: {{w.dotColor}}">{{w.dots}}</span></span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{w.subColor}}">{{w.sub}}</span></button>
+<button onClick="{{w.invoke}}" disabled="{{w.cant}}" style="width: 50px; border: none; border-left: 2px solid #18181B; font-size: 11px; font-weight: 700; padding: 0; {{w.invCss}}">Invoke<br><span class="m" style="font-size: 9px; color: inherit">1 FOCUS</span></button>
+</div>
+</sc-if>
+<sc-if value="{{w.used}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Open {{w.name}}" onClick="{{w.open}}" style="flex: none; width: 110px; height: 44px; box-sizing: border-box; background: #F2E8CF; border-radius: 9px; padding: 0 8px; text-align: left; color: #52525B; display: flex; flex-direction: column; justify-content: center; gap: 1px; {{w.frame}}"><span style="white-space: nowrap"><span class="f" style="font-size: 14px; font-weight: 600; color: #3F3F46">{{w.name}}</span> <span style="font-size: 10px">{{w.dots}}</span></span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{w.subColor}}">{{w.sub}}</span></button>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{hasOpen}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: stretch; height: 44px; flex: 1; min-width: 0; box-sizing: border-box; background: #FFFDF7; border: 2px solid #18181B; border-radius: 9px; overflow: hidden">
+<span style="display: flex; flex-direction: column; justify-content: center; padding: 0 8px; background: #F2E8CF; border-right: 1.5px solid #18181B; flex: none"><span class="f" style="font-size: 15px; font-weight: 600; line-height: 1">{{o.name}}</span><span style="font-size: 10px; font-weight: 600; color: #52525B; white-space: nowrap">{{o.dots}} <span style="color: #C81E32">{{o.after}}</span></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; font-size: 11px; font-weight: 600; color: #3F3F46; line-height: 1.25; white-space: nowrap; overflow: hidden"><span>{{o.eff}}</span><span style="color: {{o.keepColor}}">{{o.keep}}</span></span>
+<button onClick="{{o.ink}}" disabled="{{o.cantInk}}" style="width: 62px; flex: none; background: #DCFCE7; color: #166534; border: none; border-left: 1.5px solid #18181B; font-size: 11px; font-weight: 700; padding: 0 4px; opacity: {{o.inkOp}}">Ink It<br>2 Ward</button>
+<button onClick="{{o.dismantle}}" style="width: 70px; flex: none; background: transparent; border: none; border-left: 1.5px solid #18181B; font-size: 11px; font-weight: 700; padding: 0">Dismantle</button>
+<button onClick="{{o.invoke}}" disabled="{{o.cant}}" style="width: 70px; flex: none; border: none; border-left: 2px solid #18181B; font-size: 12px; font-weight: 700; padding: 0 4px; {{o.invCss}}">{{o.invLabel}}<br><span class="m" style="font-size: 9px; color: inherit">{{o.invSub}}</span></button>
+<button aria-label="Close {{o.name}}" onClick="{{closeWord}}" style="width: 44px; flex: none; background: transparent; border: none; border-left: 1.5px solid #18181B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="#18181B" stroke-width="2.4" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+</div>
+</sc-if>
+<button aria-label="Restart this turn" onClick="{{reset}}" style="width: 44px; height: 44px; flex: none; background: transparent; border: 1.5px solid #18181B; border-radius: 9px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+</section>
+
+<section aria-label="The press" style="position: absolute; left: 14px; right: 14px; top: 180px; bottom: 6px; background: #2F3B58; border: 2px solid #18181B; border-radius: 12px; box-sizing: border-box; color: #F6EEDB">
+<div style="position: absolute; left: 10px; right: 10px; top: 6px; display: flex; align-items: center; gap: 5px">
+<div style="width: 44px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px">
+<span style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center; {{orbCss}}"><span class="f" style="font-size: 20px; line-height: 1; color: #18181B">{{focus}}<span style="font-size: 11px; color: #71717A">/3</span></span></span>
+<span style="font-size: 9px; font-weight: 700; white-space: nowrap; color: {{orbLabelColor}}">{{orbLabel}}</span>
+</div>
+<div aria-label="Your draft" style="width: 384px; height: 56px; flex: none; display: flex; align-items: center; gap: 3px">
+<sc-for list="{{draft}}" as="d" hint-placeholder-count="6">
+<button class="t" aria-label="Take back {{d.ch}}" onClick="{{d.pick}}" style="width: {{tileW}}px; padding: 0; {{d.css}}"><b>{{d.ch}}</b><i style="color: {{d.subColor}}">{{d.sub}}</i><sc-if value="{{d.stk}}" hint-placeholder-val="{{ false }}"><span class="stk">+1</span></sc-if></button>
+</sc-for>
+<sc-if value="{{draftEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #B9C6E0">Tap letters below to spell a word</span></sc-if>
+</div>
+<button aria-label="Channel: {{chanName}}. Tap to change" onClick="{{toggleChan}}" style="width: 64px; height: 52px; flex: none; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; {{chanCss}}"><span class="f" style="font-size: 18px; line-height: 1; color: inherit">{{chanVal}}</span><span style="font-size: 10px; font-weight: 700; color: inherit; white-space: nowrap">{{chanName}} ▾</span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: inherit; opacity: .85">{{chanOthers}}</span></button>
+<button aria-label="Scripts" onClick="{{toggleDrawer}}" style="width: 64px; height: 52px; flex: none; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; line-height: 1.2; {{scBtnCss}}"><span style="font-size: 11px; font-weight: 700">Scripts {{drawerArrow}}</span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: #3F3F46">{{scName}}</span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{scCondColor}}">{{scCond}}</span></button>
+<sc-if value="{{printOk}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{print}}" style="flex: 1; min-width: 0; height: 52px; background: #C81E32; color: #FFFDF7; border: 2px solid #FFFDF7; box-shadow: 0 0 0 1.5px #18181B, 0 3px 0 1.5px #18181B; border-radius: 9px; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; text-align: left; line-height: 1.1"><span style="display: flex; align-items: baseline; gap: 5px"><span class="f" style="font-size: 16px; color: #FFFDF7">Print</span><span class="f" style="font-size: 22px; color: #FFFDF7">{{pVal}}</span></span><span style="font-size: 10px; font-weight: 700; color: #FFE4E6; white-space: nowrap">{{pSub}}</span><span class="m" style="font-size: 9px; color: #FFFDF7">{{cost}} FOCUS</span></button>
+</sc-if>
+<sc-if value="{{needRemove}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{removeOver}}" style="flex: 1; min-width: 0; height: 52px; background: #FEF3C7; color: #92400E; border: 2px solid #D97706; box-shadow: 0 3px 0 0 #18181B; border-radius: 9px; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; text-align: left; line-height: 1.1"><span style="font-size: 13px; font-weight: 800; color: #92400E">Remove</span><span style="font-size: 13px; font-weight: 800; color: #92400E">Overprint</span><span style="font-size: 10px; font-weight: 700; color: #92400E; white-space: nowrap">need {{short}} more Focus</span></button>
+</sc-if>
+<sc-if value="{{printOff}}" hint-placeholder-val="{{ false }}">
+<button disabled="{{ true }}" style="flex: 1; min-width: 0; height: 52px; background: #3A4766; color: #D5DEEF; border: 1.5px dashed #9AA8C6; border-radius: 9px; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; text-align: left; line-height: 1.2; cursor: default"><span class="f" style="font-size: 16px; color: #D5DEEF">Print</span><span style="font-size: 10px; font-weight: 700; color: #D5DEEF; white-space: nowrap">{{offWhy}}</span></button>
+</sc-if>
+</div>
+<div style="position: absolute; left: 10px; right: 10px; top: 72px; display: flex; align-items: center; gap: 6px">
+<div aria-label="Your letters" style="display: flex; align-items: center; gap: 4px">
+<sc-for list="{{rack}}" as="r" hint-placeholder-count="10">
+<sc-if value="{{r.has}}" hint-placeholder-val="{{ true }}"><button class="t" aria-label="Add {{r.ch}}" onClick="{{r.pick}}" style="padding: 0; {{r.css}}"><b>{{r.ch}}</b><i style="color: {{r.subColor}}">{{r.sub}}</i><sc-if value="{{r.stk}}" hint-placeholder-val="{{ false }}"><span class="stk">+1</span></sc-if></button></sc-if>
+<sc-if value="{{r.empty}}" hint-placeholder-val="{{ false }}"><span class="s" style="width: 44px"></span></sc-if>
+</sc-for>
+</div>
+<span style="flex: 1"></span>
+<button onClick="{{sift}}" style="width: 44px; height: 52px; flex: none; background: transparent; color: #F6EEDB; border: 1.5px solid #7E8DAD; border-radius: 8px; font-size: 11px; font-weight: 700; padding: 0">Sift<br><span class="m" style="font-size: 9px; color: #B9C6E0">FREE</span></button>
+<button onClick="{{endTurn}}" style="width: 112px; height: 52px; flex: none; background: #FFFDF7; border: 2px solid #18181B; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0"><span class="f" style="font-size: 14px; font-weight: 600; line-height: 1">End turn</span><span style="font-size: 10px; font-weight: 700; color: #C81E32; white-space: nowrap">{{endTake}}</span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{endFadeColor}}">{{endFade}}</span></button>
+</div>
+<sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+<div aria-label="Scripts" style="position: absolute; left: 10px; right: 128px; top: 60px; height: 68px; box-sizing: border-box; padding: 2px 0; display: flex; gap: 5px; z-index: 2; background: #2F3B58">
+<sc-for list="{{scripts}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.pick}}" style="flex: 1; min-width: 0; height: 64px; box-sizing: border-box; background: #FFFDF7; border-radius: 8px; padding: 4px 6px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; {{s.css}}"><span style="display: flex; justify-content: space-between; width: 100%"><span class="f" style="font-size: 13px; font-weight: 600; white-space: nowrap">{{s.name}}</span><span style="font-size: 10px; font-weight: 700; color: #C81E32">{{s.on}}</span></span><span style="font-size: 10px; font-weight: 600; line-height: 1.2; color: #3F3F46">{{s.rule}}</span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{s.statColor}}">{{s.stat}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{chanOpen}}" hint-placeholder-val="{{ false }}">
+<div aria-label="Choose channel" style="position: absolute; left: 380px; top: 62px; display: flex; gap: 4px; padding: 4px; background: #18181B; border-radius: 10px; z-index: 3">
+<sc-for list="{{chans}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.pick}}" style="width: 62px; height: 52px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; {{c.css}}"><span class="f" style="font-size: 18px; line-height: 1; color: inherit">{{c.val}}</span><span style="font-size: 10px; font-weight: 700; color: inherit">{{c.name}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{ended}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: rgba(250, 243, 224, .94); display: flex; align-items: center; justify-content: center">
+<div style="width: 380px; box-sizing: border-box; background: #FFFDF7; border: 2px solid #18181B; border-radius: 12px; box-shadow: 0 4px 0 #18181B; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px">
+<span class="f" style="font-size: 22px">Turn over</span>
+<span style="font-size: 13px; font-weight: 600">{{endLine1}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #3F3F46">{{endLine2}}</span>
+<button onClick="{{reset}}" style="margin-top: 6px; height: 44px; background: #C81E32; color: #FFFDF7; border: 2px solid #18181B; border-radius: 9px; font-size: 14px; font-weight: 700">Play this turn again</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":736,"height":318}}'>
+class Component extends DCLogic {
+constructor(...args) { super(...args); this.state = this.fresh(); }
+fresh() {
+  const hand = [
+    {ch:'A',pts:1},{ch:'T',pts:1},{ch:'T',pts:1,blot:true},{ch:'A',pts:1},{ch:'C',pts:1,stk:true},{ch:'H',pts:1,stk:true},
+    {ch:'E',pts:1},{ch:'D',pts:1},{ch:'S',pts:1},{ch:'R',pts:1}];
+  return {
+    hand, draft:[0,1,2,3,4,5], channel:'atk', chanOpen:false, scripts:{sharpen:true}, drawer:false,
+    focus:2, hp:34, block:0, ward:4, blot:true, ants:[8,8,8], target:0, deck:['O','N'],
+    words:[
+      {id:'w1',name:'PUNCH',integ:3,keep:2,kind:'atk',val:6,used:false},
+      {id:'w2',name:'WALL',integ:2,keep:2,kind:'blk',val:5,used:true},
+      {id:'w3',name:'MOSS',integ:1,keep:1,kind:'ward',val:4,used:false,breaks:true}],
+    open:null, ended:null, seq:4 };
+}
+dict() {
+  if (!this._d) this._d = new Set(('ATTACH ATTACHED ATTACHES STARCHED DETACH DETRACT DETRACTS CHARTED CHASTE CHEAT CHEATS CHEATED CHART CHARTS CHAT CHATS CHATTED CHATTER CHATTERS CRATE CRATED CRATES CREST DATE DATED DATES DART DARTS EACH EAST EAT EATS HAT HATE HATED HATES HATS HEAT HEATS HEART HEARTS RACE RACED RAT RATE RATED RATS REACH REACT SCAR SCARE SCARED SCAT SEA SEAT SEATED STAR STARE STARED START STATE STATED TACT TAR TART TARTS TASTE TASTED TEA TEACH TEAR TEARS THAT TRACE TRACED TRACT TREAD ACE ACES ACHE ACHED ACHES ACT ACTED ACTS ARC ART ARTS ASH AT CAT CATS DEATH DEATHS HEAD HEADS HARD HAD HAS HER HERD SHE SHED THE TREAT TREATS TEACHES CHASED CASTE CHASER TRASHED ATTEST HATTER HATTERS SCATTER DEARTH THREAD THREADS TRADE TRADES TREADS CHARADE SACHET RED REDS SAD SAT SET TED ERA ERAS EAR EARS ARE ATE DOE DONE NOSE ONES ODE ODES REDO RODE SEND ENDS NERD NODE NODES SNORED DRONE DRONES TONE TONES STONE STONED NOTE NOTED NOTES TOAD TOADS ACORN ON NO DO TO SO AN AND ANT ANTS DEN TEN TENS NET NETS SON SNORE STORE STORED ORE ORES ROSE ROD RODS DOT DOTS COT COTS COAT COATS TACO TACOS').split(' '));
+  return this._d;
+}
+calc(s) {
+  const tiles = s.draft.map(i => s.hand[i]);
+  const word = tiles.map(t => t.ch).join('');
+  const len = tiles.length;
+  const base = tiles.reduce((a, t) => a + t.pts + (t.stk ? 1 : 0), 0);
+  const sc = s.scripts;
+  const sharpenMet = len >= 5, parryMet = s.channel === 'blk';
+  const mult = sc.overprint ? 2 : 1;
+  const val = {
+    atk: (base + (sc.jab ? 1 : 0) + (sc.sharpen && sharpenMet ? 2 : 0)) * mult,
+    blk: (Math.round(base * 0.6) + (sc.parry && parryMet ? 3 : 0)) * mult,
+    ward: Math.round(base * 0.75) * mult };
+  const cost = 1 + (sc.quick ? 1 : 0) + (sc.overprint ? 2 : 0);
+  const isWord = len >= 2 && this.dict().has(word);
+  return { tiles, word, len, val, cost, isWord, afford: s.focus >= cost, sharpenMet, parryMet };
+}
+threat(ants, block, blot) { return Math.max(0, (ants[0] > 0 ? 9 : 0) + (blot ? 3 : 0) - block); }
+sim(s, c) {
+  const ants = s.ants.slice(); let block = s.block, ward = s.ward; const v = c.val[s.channel];
+  if (s.channel === 'atk') ants[s.target] = Math.max(0, ants[s.target] - v);
+  else if (s.channel === 'blk') block += v; else ward += v;
+  const blot = s.blot && !c.tiles.some(t => t.blot);
+  return { ants, block, ward, blot };
+}
+fading(words, ward) {
+  const live = words.filter(w => !w.inked);
+  const total = live.reduce((a, w) => a + w.keep, 0);
+  let t = total; const out = new Set();
+  const order = live.slice().sort((a, b) => (Number(b.used) - Number(a.used)) || (a.integ - b.integ));
+  for (const w of order) { if (t <= ward) break; out.add(w.id); t -= w.keep; }
+  return { out, total };
+}
+retarget(ants, t) { if (ants[t] > 0) return t; const i = ants.findIndex(h => h > 0); return i < 0 ? t : i; }
+up(f) { this.setState(s => Object.assign({}, f(s))); }
+doPrint() { this.up(s => {
+  const c = this.calc(s); if (!c.isWord || !c.afford) return {};
+  const r = this.sim(s, c);
+  const hand = s.hand.slice(); s.draft.forEach(i => { hand[i] = null; });
+  let deck = s.deck.slice();
+  if (s.scripts.quick) { for (let i = 0; i < hand.length && deck.length; i++) if (!hand[i]) hand[i] = { ch: deck.shift(), pts: 1 }; }
+  const kind = s.channel, v = c.val[kind];
+  const words = s.words.concat([{ id: 'w' + s.seq, name: c.word, integ: 3, keep: c.len >= 6 ? 2 : 1, kind, val: Math.ceil(v / 2), used: false }]);
+  return { hand, deck, draft: [], ants: r.ants, block: r.block, ward: r.ward, blot: r.blot, focus: s.focus - c.cost,
+    scripts: {}, drawer: false, chanOpen: false, words, seq: s.seq + 1, target: this.retarget(r.ants, s.target) };
+}); }
+doInvoke(id) { this.up(s => {
+  const w = s.words.find(x => x.id === id); if (!w || w.used || s.focus < 1) return {};
+  const ants = s.ants.slice(); let block = s.block, ward = s.ward;
+  if (w.kind === 'atk') ants[s.target] = Math.max(0, ants[s.target] - w.val); else if (w.kind === 'blk') block += w.val; else ward += w.val;
+  let words = s.words.map(x => x.id === id ? Object.assign({}, x, { used: true, integ: x.integ - 1 }) : x);
+  words = words.filter(x => !(x.id === id && (w.breaks || x.integ <= 0)));
+  return { ants, block, ward, focus: s.focus - 1, words, open: null, target: this.retarget(ants, s.target) };
+}); }
+doEnd() { this.up(s => {
+  const take = this.threat(s.ants, s.block, s.blot);
+  const f = this.fading(s.words, s.ward);
+  const gone = s.words.filter(w => f.out.has(w.id)).map(w => w.name);
+  const kept = s.words.filter(w => !f.out.has(w.id)).map(w => w.name);
+  const hp = Math.max(0, s.hp - take);
+  return { ended: {
+    l1: take ? 'The ants hit you for ' + take + '. HP ' + hp + ' / 42.' : 'Nothing hits you. HP ' + hp + ' / 42.',
+    l2: (gone.length ? gone.join(', ') + ' faded (not enough Ward). ' : 'Every word stays. ') + (kept.length ? 'Kept: ' + kept.join(', ') + '.' : '') } };
+}); }
+renderVals() {
+  const s = this.state, c = this.calc(s);
+  const has = c.len > 0;
+  const take = this.threat(s.ants, s.block, s.blot);
+  const r = this.sim(s, c);
+  const takeAfter = this.threat(r.ants, r.block, r.blot);
+  const canPrint = c.isWord && c.afford;
+  const short = c.cost - s.focus;
+  const needRemove = c.isWord && !c.afford && !!s.scripts.overprint && (c.cost - 2) <= s.focus;
+  let pvText, pvColor;
+  if (!has) { pvText = 'Spell a word to preview'; pvColor = '#52525B'; }
+  else if (!c.isWord) { pvText = c.word + ' is not a word'; pvColor = '#52525B'; }
+  else if (!c.afford) { pvText = 'Print blocked: still −' + take; pvColor = '#92400E'; }
+  else { pvText = 'This Print: take ' + takeAfter; pvColor = takeAfter < take ? '#166534' : '#52525B'; }
+  const names = ['First', 'Second', 'Third'];
+  const ants = s.ants.map((hp, i) => {
+    const dead = hp <= 0, tgt = i === s.target && !dead;
+    const pred = tgt && c.isWord && s.channel === 'atk';
+    const a = c.val.atk;
+    let predTxt = '', predCss = '';
+    if (pred && c.afford) { predTxt = '−' + a + (a >= hp ? ' · defeated' : ''); predCss = "font: 800 12px 'Fraunces', serif; color: #FFFDF7; background: #C81E32; border: 1.5px solid #18181B"; }
+    else if (pred) { predTxt = 'needs ' + c.cost + ' Focus'; predCss = 'font-size: 11px; font-weight: 700; color: #92400E; background: #FEF3C7; border: 1.5px solid #D97706'; }
+    const front = i === 0 || s.ants.slice(0, i).every(h => h <= 0);
+    const firstAliveBefore = s.ants.slice(0, i).filter(h => h > 0).length;
+    const intent = firstAliveBefore === 0 && i > 0 ? 'moves up next' : 'marching';
+    const showPred = pred && c.afford;
+    return {
+      name: names[i], label: names[i] + ' Ant, ' + hp + ' of 8 HP' + (tgt ? ', targeted' : ''),
+      left: i * 178, w: i === 0 ? 66 : 64, imgLeft: 74 - (i === 0 ? 33 : 32), img: ['/_blob/d0a7c08be1d1e196dcd716406ada123e', '/_blob/fad62b0f7b8d12a859b4034af08ba9c2', '/_blob/f78a650b990a91a877d73d498e690fae'][i],
+      op: dead ? 0.22 : 1, dead, ring: tgt, bites: i === 0 && !dead, idle: i > 0 && !dead, intent,
+      hasPred: !!predTxt, pred: predTxt, predCss,
+      nameColor: tgt ? '#C81E32' : '#18181B',
+      hpText: dead ? '0/8' : (showPred ? hp + ' → ' + Math.max(0, hp - a) : hp + '/8'),
+      bar: dead ? '#E4E4E7' : (showPred ? 'repeating-linear-gradient(45deg, #C81E32 0 4px, #F5B3BB 4px 8px)' : 'linear-gradient(90deg, #C81E32 ' + (hp / 8 * 100) + '%, #FFFDF7 ' + (hp / 8 * 100) + '%)'),
+      pick: () => this.up(st => (st.ants[i] > 0 ? { target: i } : {})) };
+  });
+  const f = this.fading(s.words, s.ward);
+  const col = { atk: '#C81E32', blk: '#1E40AF', ward: '#166534' };
+  const eff = w => w.kind === 'atk' ? w.val + ' dmg' : w.kind === 'blk' ? 'Block ' + w.val : '+' + w.val + ' Ward';
+  const words = s.words.map(w => {
+    const fades = f.out.has(w.id);
+    const cant = s.focus < 1;
+    return {
+      name: w.name, ready: !w.used, used: !!w.used,
+      dots: '●'.repeat(w.integ) + '○'.repeat(3 - w.integ), dotColor: w.integ === 1 ? '#C81E32' : '#52525B',
+      sub: (w.used ? 'used' : eff(w)) + ' · ' + (w.inked ? 'inked' : fades ? 'fades' : 'keep ' + w.keep + '◆'),
+      subColor: fades ? '#C81E32' : (w.used ? '#52525B' : '#3F3F46'),
+      frame: fades ? 'border: 2px dashed #C81E32' : (w.used ? 'border: 1.5px dashed #52525B' : 'border: 2px solid #18181B'),
+      cant, invCss: cant ? 'background: #E4E4E7; color: #52525B' : 'background: ' + col[w.kind] + '; color: #FFFDF7',
+      open: () => this.up(st => ({ open: st.open === w.id ? null : w.id })),
+      invoke: () => this.doInvoke(w.id) };
+  });
+  const ow = s.words.find(w => w.id === s.open);
+  const tName = names[s.target] + ' Ant';
+  const o = ow ? {
+    name: ow.name, dots: '●'.repeat(ow.integ) + '○'.repeat(3 - ow.integ), after: ow.used ? '' : (ow.breaks ? '→ breaks' : '→ ' + '●'.repeat(ow.integ - 1) + '○'.repeat(4 - ow.integ)),
+    eff: ow.used ? 'Used this turn' : 'Invoke: ' + eff(ow) + (ow.kind === 'atk' ? ' → ' + tName : ''),
+    keep: ow.inked ? 'Inked: stays for free' : (f.out.has(ow.id) ? 'Fades at end of turn (Ward short)' : 'Keep: ' + ow.keep + ' Ward at end of turn'),
+    keepColor: f.out.has(ow.id) ? '#C81E32' : '#166534',
+    cantInk: s.ward < 2 || !!ow.inked, inkOp: (s.ward < 2 || ow.inked) ? 0.45 : 1,
+    ink: () => this.up(st => (st.ward < 2 ? {} : { ward: st.ward - 2, words: st.words.map(x => x.id === ow.id ? Object.assign({}, x, { inked: true }) : x) })),
+    dismantle: () => this.up(st => ({ words: st.words.filter(x => x.id !== ow.id), open: null })),
+    cant: ow.used || s.focus < 1, invLabel: ow.used ? 'Used' : 'Invoke', invSub: ow.used ? '' : '1 FOCUS',
+    invCss: (ow.used || s.focus < 1) ? 'background: #E4E4E7; color: #52525B' : 'background: ' + col[ow.kind] + '; color: #FFFDF7',
+    invoke: () => this.doInvoke(ow.id) } : {};
+  const tileCss = t => t.blot ? 'border-color: #C81E32; border-style: dashed' : '';
+  const draft = s.draft.map(i => { const t = s.hand[i]; return {
+    ch: t.ch, sub: t.blot ? 'blot' : String(t.pts), subColor: t.blot ? '#C81E32' : '#52525B', stk: !!t.stk, css: tileCss(t),
+    pick: () => this.up(st => ({ draft: st.draft.filter(x => x !== i) })) }; });
+  const rack = s.hand.map((t, i) => {
+    const inRack = !!t && s.draft.indexOf(i) < 0;
+    return { has: inRack, empty: !inRack, ch: t ? t.ch : '', sub: t && t.blot ? 'blot' : '1', subColor: t && t.blot ? '#C81E32' : '#52525B', stk: !!(t && t.stk), css: t ? tileCss(t) : '',
+      pick: () => this.up(st => (st.draft.length >= 9 || st.draft.indexOf(i) >= 0 ? {} : { draft: st.draft.concat([i]) })) };
+  });
+  const CH = { atk: 'Attack', blk: 'Block', ward: 'Ward' };
+  const CHCSS = { atk: 'background: #C81E32; color: #FFFDF7; border: 2px solid #FFFDF7; box-shadow: 0 0 0 1.5px #18181B', blk: 'background: #DBEAFE; color: #1E40AF; border: 2px solid #18181B', ward: 'background: #DCFCE7; color: #166534; border: 2px solid #18181B' };
+  const SHORT = { atk: 'A', blk: 'B', ward: 'W' };
+  const others = ['atk', 'blk', 'ward'].filter(k => k !== s.channel).map(k => SHORT[k] + ' ' + c.val[k]).join(' · ');
+  const chans = ['atk', 'blk', 'ward'].map(k => ({ name: CH[k], val: c.val[k], css: CHCSS[k] + (k === s.channel ? '; outline: 3px solid #FBBF24' : ''), pick: () => this.up(() => ({ channel: k, chanOpen: false })) }));
+  const SC = [
+    { k: 'jab', name: 'Jab', rule: '+1 damage on any word.', cost: 0 },
+    { k: 'sharpen', name: 'Sharpen', rule: 'Word of 5+ letters: +2 damage.', cost: 0, met: c.sharpenMet, ok: c.len + ' letters ✓', no: c.len + ' of 5 letters' },
+    { k: 'quick', name: 'Quick Study', rule: 'After Print, draw 2 letters.', cost: 1 },
+    { k: 'overprint', name: 'Overprint', rule: 'Prints the word twice.', cost: 2 },
+    { k: 'parry', name: 'Parry', rule: 'Block words only: +3 Block.', cost: 0, met: c.parryMet, ok: 'Block word ✓', no: 'Block only' } ];
+  const scripts = SC.map(x => {
+    const on = !!s.scripts[x.k]; const hasCond = x.met !== undefined;
+    const stat = hasCond ? (x.met ? x.ok : '✗ ' + x.no) : (x.cost ? '+' + x.cost + ' Focus' : 'free');
+    return { name: x.name, rule: x.rule, on: on ? 'on ✓' : '', stat, statColor: hasCond ? (x.met ? '#166534' : '#C81E32') : '#3F3F46',
+      css: on ? 'border: 2.5px solid #C81E32' : 'border: 1.5px solid #18181B',
+      pick: () => this.up(st => { const sc = Object.assign({}, st.scripts); if (sc[x.k]) delete sc[x.k]; else sc[x.k] = true; return { scripts: sc, drawer: false }; }) };
+  });
+  const onList = SC.filter(x => s.scripts[x.k]);
+  let scName = 'none on', scCond = 'tap to add', scCondColor = '#52525B';
+  if (onList.length === 1) { const x = onList[0]; scName = x.name; if (x.met !== undefined) { scCond = x.met ? (x.k === 'sharpen' ? '5+ letters ✓' : 'Block ✓') : (x.k === 'sharpen' ? '✗ ' + c.len + ' of 5' : '✗ not Block'); scCondColor = x.met ? '#166534' : '#C81E32'; } else { scCond = x.cost ? (c.afford ? '+' + x.cost + ' Focus' : '✗ +' + x.cost + ' Focus') : '+1 dmg'; scCondColor = (x.cost && !c.afford) ? '#C81E32' : '#3F3F46'; } }
+  else if (onList.length > 1) { scName = onList.length + ' on'; const bad = onList.find(x => x.met === false); scCond = bad ? '✗ ' + bad.name : (!c.afford ? '✗ ' + c.cost + ' Focus' : 'all met ✓'); scCondColor = (bad || !c.afford) ? '#C81E32' : '#166534'; }
+  const pSub = s.channel === 'atk' ? '→ ' + names[s.target] + (c.val.atk >= s.ants[s.target] ? ' · defeats' : '') : s.channel === 'blk' ? '→ +' + c.val.blk + ' Block' : '→ +' + c.val.ward + ' Ward';
+  const keepOver = f.total > s.ward;
+  const fadeNames = s.words.filter(w => f.out.has(w.id)).map(w => w.name);
+  return {
+    hp: s.hp, block: s.block, ward: s.ward, focus: s.focus,
+    hpPct: Math.max(0, s.hp - take) / 42 * 100, riskPct: Math.min(take, s.hp) / 42 * 100,
+    takeText: take ? '−' + take : '0', hpAfter: Math.max(0, s.hp - take), pvText, pvColor,
+    ants, words, noOpen: !ow, hasOpen: !!ow, o, closeWord: () => this.up(() => ({ open: null })),
+    keepText: 'keep ' + f.total + (keepOver ? ' ✗' : ' ✓'), keepColor: keepOver ? '#C81E32' : '#166534',
+    orbCss: (c.isWord && !c.afford) ? 'border: 3px solid #C81E32; box-shadow: 0 0 0 3px #FCA5A5' : 'border: 2px solid #18181B',
+    orbLabel: (c.isWord && !c.afford) ? 'need ' + c.cost : 'Focus', orbLabelColor: (c.isWord && !c.afford) ? '#FCA5A5' : '#B9C6E0',
+    draft, draftEmpty: !has, tileW: c.len > 8 ? 40 : 44, rack,
+    chanVal: c.val[s.channel], chanName: CH[s.channel], chanOthers: others, chanCss: CHCSS[s.channel], chanOpen: s.chanOpen, chans,
+    toggleChan: () => this.up(st => ({ chanOpen: !st.chanOpen, drawer: false })),
+    drawer: s.drawer, drawerArrow: s.drawer ? '▼' : '▲', scripts, scName, scCond, scCondColor,
+    scBtnCss: s.drawer ? 'background: #FEF3C7; border: 2px solid #D97706' : (onList.length ? 'background: #FFFDF7; border: 2px solid #C81E32' : 'background: #FFFDF7; border: 1.5px solid #18181B'),
+    toggleDrawer: () => this.up(st => ({ drawer: !st.drawer, chanOpen: false })),
+    printOk: canPrint, needRemove, printOff: !canPrint && !needRemove,
+    offWhy: !has ? 'spell a word' : (!c.isWord ? 'not a word' : 'needs ' + c.cost + ' Focus'),
+    pVal: c.val[s.channel], pSub, cost: c.cost, short, word: c.word,
+    print: () => this.doPrint(),
+    removeOver: () => this.up(st => { const sc = Object.assign({}, st.scripts); delete sc.overprint; return { scripts: sc }; }),
+    sift: () => this.up(st => { const idx = st.hand.map((t, i) => i).filter(i => st.hand[i] && st.draft.indexOf(i) < 0); const hand = st.hand.slice(); const vals = idx.map(i => hand[i]); vals.push(vals.shift()); idx.forEach((i, k) => { hand[i] = vals[k]; }); return { hand }; }),
+    endTake: take ? 'take ' + take : 'take 0', endFade: fadeNames.length ? fadeNames.join(', ') + (fadeNames.length > 1 ? ' fade' : ' fades') : 'all words stay', endFadeColor: fadeNames.length ? '#C81E32' : '#166534',
+    endTurn: () => this.doEnd(),
+    ended: !!s.ended, endLine1: s.ended ? s.ended.l1 : '', endLine2: s.ended ? s.ended.l2 : '',
+    reset: () => this.setState(this.fresh()) };
+}
+}
+</script>
+</body>
+</html>
