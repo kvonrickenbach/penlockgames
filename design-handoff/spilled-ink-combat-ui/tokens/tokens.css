@@ -8,7 +8,7 @@
      Q1 fonts: --font-display / --font-ui / --font-mono. Recommended: --font-ui and --font-mono -> the game's
         embedded IBM Plex Sans (--udk-plex), commands in Plex Condensed Bold; Fraunces embedded for --font-display only.
      Q2 surfaces: --ink-press* (navy press) vs the desk's manila (--udk-kraft).
-     Q3 Ward colour: DECIDED purple (Kristian 2026-12-19). Ward uses --ink-ward*; --ink-sage now means only "good outcome" (take 0, condition met).
+     Q3 Ward colour: DECIDED green (2026-12-19), matching the design and the game's Ward tiles. Ward uses --ink-ward*.
    Tile faces: the game's channel-coloured tiles (value + rank) replace the plain --ink-card tiles drawn in the mockups. */
 :root {
   /* ---------- Colour: surfaces ---------- */
@@ -40,10 +40,10 @@
   --ink-coral-light:  #FCA5A5;  /* "needs N" warning text on the navy press; blocked-orb halo */
   --ink-cobalt:       #1E40AF;  /* Block */
   --ink-cobalt-soft:  #DBEAFE;
-  --ink-ward:         #5A3A86;  /* Ward (the desk's --udk-wrd). 8.0:1 on paper. Never as text/outline on the navy press (1.3:1) */
-  --ink-ward-soft:    #EDE7F6;  /* Ward button/chip fill; purple text on it 7.3:1; it reads 9.2:1 against the navy press */
-  --ink-ward-on-press:#C9B6E8;  /* Ward text directly on the navy press, 6.0:1 */
-  --ink-sage:         #166534;  /* good outcome: "take 0", met conditions (no longer Ward) */
+  --ink-ward:         #166534;  /* Ward. 6.4:1 on paper. Never as text/outline straight on the navy press (1.6:1) */
+  --ink-ward-soft:    #DCFCE7;  /* Ward button/chip fill; green text on it 6.5:1 */
+  --ink-ward-on-press:#86EFAC;  /* Ward text directly on the navy press, 7.9:1 */
+  --ink-sage:         #166534;  /* good outcome: "take 0", met conditions (same green as Ward; the ◆ icon marks Ward) */
   --ink-sage-soft:    #DCFCE7;
   --ink-amber:        #D97706;  /* Focus, stickers, blocked-but-fixable */
   --ink-amber-soft:   #FEF3C7;
