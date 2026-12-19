@@ -53,29 +53,29 @@ button{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;color:#18181B;m
 </sc-for>
 </section>
 
-<section aria-label="Your words" style="position: absolute; left: 24px; right: 24px; top: 130px; height: 44px; display: flex; align-items: center; gap: 6px">
+<section aria-label="Your words" style="position: absolute; left: 24px; right: 24px; top: 128px; height: 48px; display: flex; align-items: center; gap: 6px">
 <div style="width: 66px; flex: none; display: flex; flex-direction: column; line-height: 1.15">
 <span style="font-size: 10px; font-weight: 700; color: #52525B">Your words</span>
 <span style="font-size: 13px; font-weight: 800; color: #166534; white-space: nowrap">Ward {{ward}}◆</span>
 <span style="font-size: 10px; font-weight: 700; color: {{keepColor}}">{{keepText}}</span>
 </div>
 <sc-if value="{{noOpen}}" hint-placeholder-val="{{ true }}">
-<div style="flex: 1; min-width: 0; height: 44px; overflow-x: auto; scrollbar-width: none; display: flex; gap: 6px">
+<div style="flex: 1; min-width: 0; height: 48px; overflow-x: auto; scrollbar-width: none; display: flex; gap: 6px">
 <sc-for list="{{words}}" as="w" hint-placeholder-count="3">
 <sc-if value="{{w.ready}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex: none; height: 44px; box-sizing: border-box; background: #FFFDF7; border-radius: 9px; overflow: hidden; {{w.frame}}">
+<div style="display: flex; flex: none; height: 48px; box-sizing: border-box; background: #FFFDF7; border-radius: 9px; overflow: hidden; {{w.frame}}">
 <button aria-label="Open {{w.name}}" onClick="{{w.open}}" style="width: 96px; background: transparent; border: none; padding: 0 7px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px"><span style="white-space: nowrap"><span class="f" style="font-size: 14px; font-weight: 600">{{w.name}}</span> <span style="font-size: 10px; color: {{w.dotColor}}">{{w.dots}}</span></span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{w.subColor}}">{{w.sub}}</span></button>
 <button onClick="{{w.invoke}}" disabled="{{w.cant}}" style="width: 50px; border: none; border-left: 2px solid #18181B; font-size: 11px; font-weight: 700; padding: 0; {{w.invCss}}">Invoke<br><span class="m" style="font-size: 9px; color: inherit">1 FOCUS</span></button>
 </div>
 </sc-if>
 <sc-if value="{{w.used}}" hint-placeholder-val="{{ false }}">
-<button aria-label="Open {{w.name}}" onClick="{{w.open}}" style="flex: none; width: 110px; height: 44px; box-sizing: border-box; background: #F2E8CF; border-radius: 9px; padding: 0 8px; text-align: left; color: #52525B; display: flex; flex-direction: column; justify-content: center; gap: 1px; {{w.frame}}"><span style="white-space: nowrap"><span class="f" style="font-size: 14px; font-weight: 600; color: #3F3F46">{{w.name}}</span> <span style="font-size: 10px">{{w.dots}}</span></span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{w.subColor}}">{{w.sub}}</span></button>
+<button aria-label="Open {{w.name}}" onClick="{{w.open}}" style="flex: none; width: 110px; height: 48px; box-sizing: border-box; background: #F2E8CF; border-radius: 9px; padding: 0 8px; text-align: left; color: #52525B; display: flex; flex-direction: column; justify-content: center; gap: 1px; {{w.frame}}"><span style="white-space: nowrap"><span class="f" style="font-size: 14px; font-weight: 600; color: #3F3F46">{{w.name}}</span> <span style="font-size: 10px">{{w.dots}}</span></span><span style="font-size: 10px; font-weight: 700; white-space: nowrap; color: {{w.subColor}}">{{w.sub}}</span></button>
 </sc-if>
 </sc-for>
 </div>
 </sc-if>
 <sc-if value="{{hasOpen}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: stretch; height: 44px; flex: 1; min-width: 0; box-sizing: border-box; background: #FFFDF7; border: 2px solid #18181B; border-radius: 9px; overflow: hidden">
+<div style="display: flex; align-items: stretch; height: 48px; flex: 1; min-width: 0; box-sizing: border-box; background: #FFFDF7; border: 2px solid #18181B; border-radius: 9px; overflow: hidden">
 <span style="display: flex; flex-direction: column; justify-content: center; padding: 0 8px; background: #F2E8CF; border-right: 1.5px solid #18181B; flex: none"><span class="f" style="font-size: 15px; font-weight: 600; line-height: 1">{{o.name}}</span><span style="font-size: 10px; font-weight: 600; color: #52525B; white-space: nowrap">{{o.dots}} <span style="color: #C81E32">{{o.after}}</span></span></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; font-size: 11px; font-weight: 600; color: #3F3F46; line-height: 1.25; white-space: nowrap; overflow: hidden"><span>{{o.eff}}</span><span style="color: {{o.keepColor}}">{{o.keep}}</span></span>
 <button onClick="{{o.ink}}" disabled="{{o.cantInk}}" style="width: 62px; flex: none; background: #DCFCE7; color: #166534; border: none; border-left: 1.5px solid #18181B; font-size: 11px; font-weight: 700; padding: 0 4px; opacity: {{o.inkOp}}">Ink It<br>2 Ward</button>

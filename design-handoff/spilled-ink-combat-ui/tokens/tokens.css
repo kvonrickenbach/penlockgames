@@ -1,0 +1,107 @@
+/* Spilled Ink · combat UI design tokens (Concept A, "Typesetter's Press"), locked 2026-12-18.
+   Source of truth: the locked artboards (../source/*.dc.html). Every value below is used there.
+   Sizes are at the two reference canvases: desktop 1366×768 (--d-*) and phone landscape 736×318 (--p-*).
+   How sizes change at other viewports: ../LAYOUT-SPEC.md.
+
+   IN THE GAME: scope these under html.udk-on (not :root) so the uidesk switch off leaves the game untouched.
+   DECISION-DEPENDENT (see ../BUILD-BRIEF.md §2, do not ship until Kristian answers):
+     Q1 fonts: --font-display / --font-ui / --font-mono. Recommended: --font-ui and --font-mono -> the game's
+        embedded IBM Plex Sans (--udk-plex), commands in Plex Condensed Bold; Fraunces embedded for --font-display only.
+     Q2 surfaces: --ink-press* (navy press) vs the desk's manila (--udk-kraft).
+     Q3 Ward colour: --ink-sage (green) vs the desk's --udk-wrd (#5A3A86 purple). Recommended green.
+   Tile faces: the game's channel-coloured tiles (value + rank) replace the plain --ink-card tiles drawn in the mockups. */
+:root {
+  /* ---------- Colour: surfaces ---------- */
+  --ink-paper:        #FAF3E0;  /* battlefield page */
+  --ink-paper-dot:    #D9CBA8;  /* dot-grid on the page, 7px spacing, 50% opacity */
+  --ink-paper-deep:   #F2E8CF;  /* recessed paper: used-word chips, expanded word's name cell */
+  --ink-card:         #FFFDF7;  /* cards, tiles, panels */
+  --ink-desk:         #C8B9A6;  /* desktop outer desk behind the page (desktop only) */
+  --ink-press:        #2F3B58;  /* the navy press / workbench */
+  --ink-press-raised: #3A4766;  /* disabled control on the press */
+
+  /* ---------- Colour: text & lines ---------- */
+  --ink-ink:          #18181B;  /* primary text, all outlines, hard shadows */
+  --ink-text-2:       #3F3F46;  /* secondary text on cream */
+  --ink-text-3:       #52525B;  /* tertiary text / labels on cream (passes 4.5:1 at 11px) */
+  --ink-text-4:       #71717A;  /* "/ 42", "/3": de-emphasised numbers 13px+ only */
+  --ink-line-soft:    #A1A1AA;  /* pill outlines ("marching") */
+  --ink-press-text:   #F6EEDB;  /* text on the press */
+  --ink-press-label:  #B9C6E0;  /* labels on the press */
+  --ink-press-line:   #7E8DAD;  /* empty sockets, outline buttons on the press */
+  --ink-press-muted:  #D5DEEF;  /* text on disabled press controls */
+  --ink-press-dash:   #9AA8C6;  /* dashed border of disabled press controls */
+
+  /* ---------- Colour: meaning (riso inks) ---------- */
+  --ink-coral:        #C81E32;  /* damage, threat, Attack, the Print button, target */
+  --ink-coral-soft:   #FDE8EA;  /* forecast box background */
+  --ink-coral-tint:   #FFE4E6;  /* secondary text on coral */
+  --ink-coral-stripe: #F5B3BB;  /* striped "HP about to be lost" on enemy bars */
+  --ink-coral-light:  #FCA5A5;  /* "needs N" warning text on the navy press; blocked-orb halo */
+  --ink-cobalt:       #1E40AF;  /* Block */
+  --ink-cobalt-soft:  #DBEAFE;
+  --ink-sage:         #166534;  /* Ward, "take 0", met conditions */
+  --ink-sage-soft:    #DCFCE7;
+  --ink-amber:        #D97706;  /* Focus, stickers, blocked-but-fixable */
+  --ink-amber-soft:   #FEF3C7;
+  --ink-amber-text:   #92400E;  /* amber text on cream (AA) */
+  --ink-gold:         #FBBF24;  /* highlight ring (selected channel), sticker on black tile */
+  --ink-disabled:     #E4E4E7;  /* disabled Invoke */
+
+  /* ---------- Type ---------- */
+  --font-display: 'Fraunces', serif;           /* 600 / 800. Numbers, letters, names, headings */
+  --font-ui:      'Plus Jakarta Sans', sans-serif; /* 500 / 600 / 700. All UI copy */
+  --font-mono:    'JetBrains Mono', monospace; /* 700 only. Costs ("1 FOCUS") and hotkeys ONLY */
+  /* Google Fonts URL used by the artboards:
+     https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@700&display=swap */
+  --track-display: -0.01em;
+
+  /* Desktop type scale (1366×768) */
+  --d-fs-hp:        38px;  /* "34" in You panel */
+  --d-fs-tile:      27px;  /* letter on a tile */
+  --d-fs-channel:   28px;  /* channel value */
+  --d-fs-name:      16px;  /* word / Script name */
+  --d-fs-body:      13px;  /* most UI copy */
+  --d-fs-small:     12px;
+  --d-fs-micro:     11px;  /* tile value, hotkey chip, mono costs */
+  /* Phone type scale (736×318). Nothing under 9px; body copy 10–11px. */
+  --p-fs-hp:        24px;
+  --p-fs-tile:      22px;
+  --p-fs-channel:   18px;
+  --p-fs-name:      14px;
+  --p-fs-body:      11px;
+  --p-fs-small:     10px;
+  --p-fs-micro:     9px;   /* mono cost lines only */
+
+  /* ---------- Shape ---------- */
+  --r-chip: 4px;  --r-tag: 5px;  --r-orb: 50%;
+  --r-tile: 9px;  --r-control: 9px;  --r-card: 10px;  --r-panel: 12px;  --r-press: 14px;
+  --bw-hair: 1px; --bw-thin: 1.5px; --bw: 2px; --bw-press: 2.5px;
+  /* Hard offset shadows only. No blur anywhere. */
+  --sh-tile:   0 3px 0 var(--ink-ink);
+  --sh-press:  0 4px 0 var(--ink-ink);
+  --sh-print:  0 0 0 1.5px var(--ink-ink), 0 3px 0 1.5px var(--ink-ink); /* coral Print with cream inner rim (border 2px --ink-card) */
+  --sh-blocked-halo: 0 0 0 3px var(--ink-coral-light);
+
+  /* ---------- Component sizes ---------- */
+  --tap-min: 44px;                       /* hard floor at phone sizes */
+  --d-tile-w: 52px; --d-tile-h: 58px;    /* desktop draft/rack tile */
+  --p-tile-w: 44px; --p-tile-h: 52px;    /* phone tile; 40px wide only when the draft holds 9 letters */
+  --p-tile-w-9: 40px;
+  --p-draft-w: 384px;                    /* phone draft slot: fixed width = 9 × 40 + 8 × 3 gap */
+  --d-channel-w: 92px; --d-channel-h: 62px;
+  --p-orb: 44px; --d-orb: 64px;
+  --p-word-h: 44px; --d-word-h: 62px;
+  --p-endturn-w: 112px;
+
+  /* ---------- Spacing ---------- */
+  --sp-1: 3px; --sp-2: 5px; --sp-3: 8px; --sp-4: 12px; --sp-5: 18px; --sp-6: 24px;
+
+  /* ---------- Layers ---------- */
+  --z-arena: 0; --z-tag: 1; --z-drawer: 2; --z-popover: 3; --z-sheet: 4; --z-modal: 5;
+
+  /* ---------- Textures (CSS) ---------- */
+  --tex-dotgrid: radial-gradient(#D9CBA8 1px, transparent 1.2px) 0 0 / 7px 7px;
+  --tex-risk: repeating-linear-gradient(45deg, var(--ink-coral) 0 3px, var(--ink-card) 3px 6px); /* HP at risk on the player bar */
+  --tex-enemy-risk: repeating-linear-gradient(45deg, var(--ink-coral) 0 4px, var(--ink-coral-stripe) 4px 8px);
+}
