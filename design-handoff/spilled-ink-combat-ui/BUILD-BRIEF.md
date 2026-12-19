@@ -75,8 +75,12 @@ Each decision lists what the locked design says, what's already recorded, and a 
 |---|---|---|
 | Q1 | Design spec: new fonts | Embed **Fraunces, Plus Jakarta Sans and JetBrains Mono** the game's way (hard rule 7), and use them as in `tokens/tokens.css`. This replaces IBM Plex Sans as the functional font on the desk screen. That supersedes dec L3700 for `uidesk` only; Kristian or his coordinator records it, not the builder. Q17 follows: the same fonts on phones. |
 | Q2 | Design spec: navy press | Navy press and cream battlefield from the locked design. Printed words stay warm-white slips with a channel edge. |
-| Q3 | **Unresolved**: "design spec" (green) and "purple" (today's desk counter) disagree | Don't build the Ward colour until Kristian confirms which. |
+| Q3 | Purple ("Ward purple") | Ward = `--ink-ward` #5A3A86 everywhere on the combat screen: counter, button, slip edge, outputs, and **Ward tiles** (polish spec §3 asks for one Ward colour). Green (`--ink-sage`) now means only "good outcome" (take 0, condition met). Readability rules: (a) never purple text or outline straight on the navy press (1.3:1); on the press, use a `--ink-ward-soft` fill with purple text (7.3:1) or `--ink-ward-on-press` text (6.0:1). (b) Purple and Block blue look alike to colour-blind players (simulated: both read as blue), so Ward always carries its ◆ icon and Block its shield, and the label "Ward" / "Block" goes on every button and output. Colour is never the only cue. (c) Scope: combat screen under `uidesk` only. Ward tiles elsewhere (deck, shop, rewards) stay green this round. Report the mismatch as a follow-up; don't fix it. |
 | Q6 | Two-step recovery | "Remove <Script>" only removes it. Print is a second tap. |
+| Q8 | "ok": shrink tiles | Draft fixed width, tiles shrink (about 29 px wide at 12 letters, 52 px tall). |
+| Q9 | "ok": overflow drawer | Phones and desktop use stable slots + "+N more" drawer (dec L3701), not sideways scroll. |
+| Q4, Q5 | "calculate them" | Add **read-only preview functions** to the game. (1) The end-of-turn forecast as if the staged draft were Printed. (2) The staged word's value in each of the 3 channels. Each runs the game's own calculation on a **copy** of the state. No random draws, no saved state, no telemetry, no change to the real state. Proof: snapshot the full state before and after 50 preview calls and show it identical. Seeded parity with `uidesk` off. Spot-check: for 20 real Prints, preview = the actual result, including Scripts with surcharges, blots and boxes 5–6. If any effect can't be previewed exactly (for example a random draw), the preview shows the part it can compute and labels the rest. **Never estimate.** This is the only logic change in the brief, and it's owned by batch 2. |
+| Q7, Q10–Q17 | Not answered one by one | Use the recommendations in the table above. Kristian was told they are minor and safe, and he can overrule any of them at review. |
 
 If Kristian answers "go with your recommendations", every row above uses its recommendation.
 
@@ -100,7 +104,7 @@ Same as other builds (`docs/design/events2-build-brief.md`):
 1. **No rule, balance or number changes.** Every value shown comes from the game's existing functions. If a mockup value has no game source, it's a PLACEHOLDER: don't show it. If you think a rule is needed, stop and report it as a question.
 2. **Enemy art unchanged.** Don't add `assets/ant-*.png` to the game. Only the UI around enemies is in scope: intent tag, HP bar, target marker, preview stamp, placement.
 3. **Switch off = today's game, byte for byte in behaviour.** Every new rule is scoped under `html.udk-on` (and `udk-lap` / `udk-ph`). Seeded runs and protected replays don't change with `uidesk` off. Don't turn `uidesk` on by default (dec L3706: "Not adopted until Kristian plays it against today's screen").
-4. **Presentation only.** Keep every existing `data-act`, `data-testid` and action path. Don't fork game logic into UI code.
+4. **Presentation only**, except for the Q4/Q5 read-only preview functions (see §2a). Keep every existing `data-act`, `data-testid` and action path. Don't fork game logic into UI code.
 5. **Old saves load.** No save-format change.
 6. **Don't edit `docs/decisions.md`.** Never deploy. Plain-English commit messages. Don't commit `dist/`.
 7. **Fonts:** any new face is embedded the game's way: a woff2 in `src/fontsets/`, a base64 `@font-face` in the patch, a licence in `licenses/fonts/`, and a line in the Fonts credits. No network font loading. No text below 12.6 px on phones (the game's floor).
@@ -148,6 +152,7 @@ Viewports:
 |---|---|
 | Valid word, Attack, one +Script, target in range | Print shows the game's value, "→ <target> · defeats it" only when the game's `draftKills` is true, and the total Focus equal to what the game then charges (check Focus before and after). |
 | Late Final in hand, Focus 2, select it | Print area becomes "Remove Late Final / need N more Focus". Tap → Late Final deselected, draft intact, Print enabled, **Focus unchanged**. |
+| Preview functions (Q4/Q5) | Full-state snapshot identical before and after 50 preview calls. Over 20 real Prints, the previewed forecast and channel value equal the actual result. `uidesk` off: seeded parity identical. |
 | Select None with a draft and Scripts | Scripts cleared, draft intact, Print recomputed in the same frame. |
 | Phone: open Scripts drawer, tap a Script | Script toggled, drawer closed, End turn visible throughout, rule text not clipped (scrollWidth ≤ clientWidth on every rule). |
 | Phone <800: tap channel → pick Block | Picker closes, Print shows Block output, nothing else moved. |

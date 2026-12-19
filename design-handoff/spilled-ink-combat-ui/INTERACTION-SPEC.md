@@ -104,7 +104,7 @@ Two lines with different roles. **Never merge them.**
 |---|---|---|---|
 | **Headline: committed** | "End turn now · Take N" and "→ H HP" (desktop: "If you end turn now −N → H HP left"); or "All damage blocked" | N = the game's "gets through" (`data-thru`, `src/inkenemyread.js:141`). H = current HP − N, plain subtraction for display. | "→ H HP" is display arithmetic only. If the game ever forecasts poison or other after-turn HP changes, use its number. |
 | Breakdown (desktop only) | "Bite 2 + blot 3 − Block 0" | The game's incoming parts | Use the game's own part names. "Bite" is PLACEHOLDER wording until the game's intent word is confirmed. |
-| **Preview: uncommitted draft** | "After this Print: take N" (P01 "This Print: take 0"; D1 green dashed box) | Same forecast function, run on the state as if the staged draft were Printed | **QUESTION Q4.** The game doesn't compute this today ("Defeats First Ant" exists, `draftKills`). Polish spec §5 allows it only if labelled a preview and kept visually distinct. If the game can't compute it without side effects, **omit the line**. Don't estimate it. |
+| **Preview: uncommitted draft** | "After this Print: take N" (P01 "This Print: take 0"; D1 green dashed box) | Same forecast function, run on the state as if the staged draft were Printed | **Decided Q4 ("calculate them")**: a new read-only preview function in the game (BUILD-BRIEF §2a). Labelled as a preview and visually distinct (dashed outline), per polish spec §5. Never estimated. |
 
 The mockup line "front ant gone, blot cleared" is a PLACEHOLDER explanation. Only show reasons the game reports.
 
@@ -136,9 +136,8 @@ Enemy art is **the game's existing art, unchanged**. Kristian, 2026-12-19: "The 
 - **Tap the chip body** (not Invoke): opens C-WD anchored to that chip. Tap it again, tap outside, or press Escape to close.
 - **Tap Invoke:** invokes immediately. It's a single action, cheap and visible, so it needs no confirm; it matches today's game. If the word needs a target, it uses the current target.
 - **Overflow:**
-  - Phones: chips scroll sideways (P01; M4 shows 7 words).
-  - Desktop: stable slots, then the game's existing "+N more" drawer (dec L3701). Words that can still act come first.
-  - **QUESTION Q9:** the phone mockups scroll, but dec L3701 says "Use the overflow drawer". Recommendation: follow dec L3701 on both, with the "+N more" chip last in the strip.
+    - Desktop: stable slots, then the game's existing "+N more" drawer (dec L3701). Words that can still act come first.
+  - **Decided Q9:** follow dec L3701 on both: stable slots, then a "+N more" chip last in the strip that opens the drawer. The sideways scroll in P01/M4 is superseded.
 
 ### 3.5 C-WD, Word detail
 Anchored to the chip. It doesn't cover the press, so the rack, draft and Print stay usable (polish spec §1). Contents, all from the game:
@@ -178,9 +177,9 @@ Mockup text "Ink It", "Dismantle" and the fade order "used first, then lowest In
 - **Desktop, and phones ≥ 800 design px wide (LAYOUT-SPEC P9):**
   - Three buttons, Attack / Block / Ward. Each shows **that channel's real value** for the staged word. The selected one is filled, the others are pale.
   - Tap or click selects (`data-act="chan" data-ch=…`).
-  - If the game can't compute the other two values without side effects, show the channel names only. **QUESTION Q5.**
+  - Values come from the new read-only per-channel preview (Decided Q5, BUILD-BRIEF §2a).
 - **Phones < 800:**
-  - One button showing the selected value and channel ("10 Attack ▾") plus the other two small ("B 5 · W 6", same caveat as above).
+  - One button showing the selected value and channel ("10 Attack ▾") plus the other two small ("B 5 · W 6", same source).
   - **Tap** opens the picker (P04): three 44 px buttons over press row 2, under the button. Tap a channel to select it and close the picker. Tap outside or press Escape to close without change.
 - **Disabled channel** (for example "Channel jammed: pick another"): shown, greyed, with the game's reason.
 - **Mockup maths:** "Block = 60%, Ward = 75% of the Attack value" is **PLACEHOLDER**. The game values each channel from tile colours plus Scripts and stickers.
