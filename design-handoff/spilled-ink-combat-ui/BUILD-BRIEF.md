@@ -67,6 +67,17 @@ Each decision lists what the locked design says, what's already recorded, and a 
 | **Q16** | **Script cost on card corner** | "+1 FOCUS" / "+2 FOCUS" on surcharge cards | Requirements doc L227 shows 1/2/3 corner cost | **Show only the surcharge** ("+2 Focus") and nothing for 0. Print shows the total. |
 | **Q17** | **Fonts on phones** | Same as desktop | `udkplex` (Plex on laptop) is its own switch, off by default | Fold into Q1: one font decision for both layouts. |
 
+## 2a. Kristian's answers so far (2026-12-19, verbatim)
+
+"Go with the design spec on all 3 questions - new font, navy, purple" and "Q6 ok".
+
+| # | Answer | What the builder does |
+|---|---|---|
+| Q1 | Design spec: new fonts | Embed **Fraunces, Plus Jakarta Sans and JetBrains Mono** the game's way (hard rule 7), and use them as in `tokens/tokens.css`. This replaces IBM Plex Sans as the functional font on the desk screen. That supersedes dec L3700 for `uidesk` only; Kristian or his coordinator records it, not the builder. Q17 follows: the same fonts on phones. |
+| Q2 | Design spec: navy press | Navy press and cream battlefield from the locked design. Printed words stay warm-white slips with a channel edge. |
+| Q3 | **Unresolved**: "design spec" (green) and "purple" (today's desk counter) disagree | Don't build the Ward colour until Kristian confirms which. |
+| Q6 | Two-step recovery | "Remove <Script>" only removes it. Print is a second tap. |
+
 If Kristian answers "go with your recommendations", every row above uses its recommendation.
 
 ---
